@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Rural Quiz</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e0f7fa;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .quiz-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            color: #00796b;
+            margin-bottom: 20px;
+        }
+        .question {
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        .options button {
+            background-color: #009688;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 8px 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+        }
+        .options button:hover {
+            background-color: #00796b;
+        }
+        .feedback {
+            margin-top: 20px;
+            font-weight: bold;
+            min-height: 20px; /* Para evitar que a página pule ao adicionar feedback */
+        }
+        .correct {
+            color: #4CAF50;
+        }
+        .incorrect {
+            color: #F44336;
+        }
+        #restart-btn {
+            display: none; /* Escondido até o fim do quiz */
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin-top: 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+        }
+        #restart-btn:hover {
+            background-color: #f57c00;
+        }
+        #score {
+            margin-top: 15px;
+            font-size: 1.1em;
+            color: #00796b;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>Aventura Rural Quiz!</h1>
+        <div id="question-element" class="question"></div>
+        <div class="options" id="options-element">
+            <!-- Botões de opção serão inseridos aqui pelo JavaScript -->
+        </div>
+        <div id="feedback-element" class="feedback"></div>
+        <div id="score" id="score-element">Pontuação: 0</div>
+        <button id="restart-btn">Jogar Novamente</button>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Você acorda com o sol nascendo. Qual o primeiro som que você ouve vindo do galinheiro?",
+                options: ["Um galo cantando 'cocoricó!'", "O barulho de uma máquina de café", "O latido do cachorro", "O som da TV"],
+                answer: "Um galo cantando 'cocoricó!'"
+            },
+            {
+                question: "Na horta, você encontra um pé de tomate bem vermelho. O que você faz?",
+                options: ["Tira uma foto para postar nas redes sociais", "Colhe um para fazer um suco fresco", "Deixa ele lá, não gosto de tomate", "Procura um controle remoto para assistir TV"],
+                answer: "Colhe um para fazer um suco fresco"
+            },
+            {
+                question: "Um bezerro curioso se aproxima. Qual a melhor forma de interagir com ele?",
+                options: ["Dá um tapinha na cabeça dele", "Oferece um pedaço de pão", "Fala com ele com carinho e observa", "Grita para ele ir embora"],
+                answer: "Fala com ele com carinho e observa"
+            },
+            {
+                question: "Ao caminhar pelo pasto, você vê uma ovelha com seu filhote. O que você nota?",
+                options: ["Que a ovelha está usando um chapéu", "Que o filhote está tentando pastar grama", "Que a ovelha está falando no celular", "Que o filhote tem asas"],
+                answer: "Que o filhote está tentando pastar grama"
+            },
+            {
+                question: "O dia está acabando e você decide colher alguns ovos frescos. O que você leva para casa?",
+                options: ["Um ovo de ouro", "Uma dúzia de ovos fresquinhos", "Um ovo de dinossauro", "Um ovo que fala"],
+                answer: "Uma dúzia de ovos fresquinhos"
+            }
+        ];
+
+        const questionElement = document.getElementById('question-element');
+        const optionsElement = document.getElementById('options-element');
+        const feedbackElement = document.getElementById('feedback-element');
+        const scoreElement = document.getElementById('score-element');
+        const restartBtn = document.getElementById('restart-btn');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function showQuestion() {
+            const currentQuestion = questions[currentQuestionIndex];
+            questionElement.innerText = currentQuestion.question;
+            optionsElement.innerHTML = ''; // Limpa opções anteriores
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.addEventListener('click', () => selectAnswer(option, currentQuestion.answer));
+                optionsElement.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedAnswer, correctAnswer) {
+            if (selectedAnswer === correctAnswer) {
+                feedbackElement.innerText = "Correto! Você acertou!";
+                feedbackElement.className = 'feedback correct';
+                score++;
+            } else {
+                feedbackElement.innerText = "Ops! Resposta errada.";
+                feedbackElement.className = 'feedback incorrect';
+            }
+            scoreElement.innerText = `Pontuação: ${score}`;
+
+            // Desabilita botões após a resposta
+            const buttons = optionsElement.querySelectorAll('button');
+            buttons.forEach(button => button.disabled = true);
+
+            // Avança para a próxima pergunta ou termina o quiz
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                    feedbackElement.innerText = ''; // Limpa o feedback
+                    feedbackElement.className = 'feedback'; // Reseta a classe
+                } else {
+                    endQuiz();
+                }
+            }, 1500); // Espera 1.5 segundos antes de ir para a próxima
+        }
+
+        function endQuiz() {
+            questionElement.innerText = `Fim da aventura! Sua pontuação final é ${score} de ${questions.length}.`;
+            optionsElement.innerHTML = '';
+            feedbackElement.innerText = '';
+            restartBtn.style.display = 'block'; // Mostra o botão de reiniciar
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreElement.innerText = `Pontuação: ${score}`;
+            feedbackElement.innerText = '';
+            feedbackElement
